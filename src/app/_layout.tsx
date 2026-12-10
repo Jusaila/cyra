@@ -11,6 +11,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LockGate } from '../components/LockGate';
+import { StoreProvider } from '../lib/store';
 import { useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -34,10 +36,17 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface100 } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="log" options={{ presentation: 'modal' }} />
-      </Stack>
+      <StoreProvider>
+        <LockGate>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface100 } }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="log" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="privacy" />
+            <Stack.Screen name="perimenopause" />
+            <Stack.Screen name="report" />
+          </Stack>
+        </LockGate>
+      </StoreProvider>
     </SafeAreaProvider>
   );
 }

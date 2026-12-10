@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { CaretRight, Heartbeat, Smiley } from 'phosphor-react-native';
+import { CaretRight } from 'phosphor-react-native';
 import { shortDate, upcomingEvents, type CycleSettings, type UpcomingEvent } from '../lib/cycle';
 import { fonts, radius, space, useTheme } from '../theme';
 import { Bud, DropArt, Egg, MoonArt } from './Illustrations';
@@ -44,29 +44,6 @@ export function ComingUp({ settings, today }: { settings: CycleSettings; today: 
           </View>
         );
       })}
-    </View>
-  );
-}
-
-export function LogTiles({ symptoms, mood }: { symptoms?: string; mood?: string }) {
-  const { c, shadow } = useTheme();
-  const tiles = [
-    { title: 'Symptoms', sub: symptoms || 'Add symptoms', Icon: Heartbeat },
-    { title: 'Mood', sub: mood || 'Add how you feel', Icon: Smiley },
-  ];
-  return (
-    <View style={styles.logs}>
-      {tiles.map((t) => (
-        <View key={t.title} style={[styles.logTile, { backgroundColor: c.surfaceRaised, boxShadow: shadow.card }]}>
-          <View style={[styles.well, { backgroundColor: c.surface200 }]}>
-            <t.Icon size={20} color={c.periodText} weight="duotone" />
-          </View>
-          <View style={{ flexShrink: 1 }}>
-            <Text style={[styles.t1, { color: c.ink }]}>{t.title}</Text>
-            <Text numberOfLines={1} style={[styles.t2, { color: c.inkMuted }]}>{t.sub}</Text>
-          </View>
-        </View>
-      ))}
     </View>
   );
 }

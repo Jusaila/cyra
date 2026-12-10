@@ -4,18 +4,27 @@ import { CalendarBlank, GearSix } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CycleRing, Legend } from '../../components/CycleRing';
 import { HeroBackground } from '../../components/HeroBackground';
-import { ComingUp, LogTiles, SectionTitle } from '../../components/TodayCards';
+import { DropArt } from '../../components/Illustrations';
+import { ComingUp, SectionTitle } from '../../components/TodayCards';
+import { Button, Card, GlassButton, Well, useText } from '../../components/ui';
 import { WeekStrip } from '../../components/WeekStrip';
-import { sampleSettings } from '../../lib/sample';
-import { fonts, space, useTheme } from '../../theme';
-
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+import { dateKey, MONTHS_LONG } from '../../lib/dates';
+import { useStore } from '../../lib/store';
+import { space, useTheme } from '../../theme';
+import { Heartbeat, Smiley } from 'phosphor-react-native';
 
 export default function Today() {
-  const { c } = useTheme();
+  const { c, shadow } = useTheme();
+  const t = useText();
   const insets = useSafeAreaInsets();
+  const { model, data } = useStore();
   const today = new Date();
-  const settings = sampleSettings(today);
+  const todayLog = data.logs[dateKey(today)];
+
+  const tiles = [
+    { title: 'Symptoms', sub: todayLog?.symptoms.length ? todayLog.symptoms.join(', ') : 'Add symptoms', Icon: Heartbeat, tone: 'period' as const },
+    { title: 'Mood', sub: todayLog?.moods.length ? todayLog.moods.join(', ') : 'Add how you feel', Icon: Smiley, tone: 'luteal' as const },
+  ];
 
   return (
     <View style={[styles.screen, { backgroundColor: c.surface100 }]}>
@@ -23,10 +32,8 @@ export default function Today() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: space.s6 }}>
         <View style={styles.header}>
           <View>
-            <Text accessibilityRole="header" style={[styles.h1, { color: c.ink }]}>Cyra</Text>
-            <Text style={[styles.sub, { color: c.heroText }]}>
-              {MONTHS[today.getMonth()]} {today.getFullYear()}
-            </Text>
+            <Text accessibilityRole="header" style={t.h1}>Cyra</Text>
+            <Text style={t.sub}>{MONTHS_LONG[today.getMonth()]} {today.getFullYear()}</Text>
           </View>
           <View style={styles.actions}>
             <GlassButton label="Open calendar" onPress={() => router.navigate('/calendar')}>
@@ -39,44 +46,64 @@ export default function Today() {
         </View>
 
         <View style={styles.week}>
-          <WeekStrip settings={settings} today={today} />
-        </View>
-        <View style={{ paddingTop: 12 }}>
-          <CycleRing settings={settings} today={today} />
-        </View>
-        <View style={{ paddingTop: 8 }}>
-          <Legend />
+          <WeekStrip model={model} today={today} />
         </View>
 
-        <SectionTitle>Coming up</SectionTitle>
-        <ComingUp settings={settings} today={today} />
-        <LogTiles symptoms="Cramps, tired" />
+        {model.settings ? (
+          <>
+            <View style={{ paddingTop: 12 }}>
+              <CycleRing settings={model.settings} today={today} />
+            </View>
+            <View style={{ paddingTop: 8 }}>
+              <Legend />
+            </View>
+            <SectionTitle>Coming up</SectionTitle>
+            <ComingUp settings={model.settings} today={today} />
+          </>
+        ) : (
+          <View style={styles.pad}>
+            <Card style={[styles.welcome, { backgroundColor: c.periodSoft }]}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={t.title}>When did your last period start?</Text>
+                <Text style={[t.body, { fontSize: 14, lineHeight: 20 }]}>
+                  Mark it on the calendar and Cyra will estimate your next period and ovulation.
+                </Text>
+              </View>
+              <DropArt size={64} />
+            </Card>
+            <Button label="Add period dates" onPress={() => router.navigate('/calendar?edit=1')} style={{ marginTop: space.s3 }} />
+          </View>
+        )}
+
+        <View style={styles.logs}>
+          {tiles.map((tile) => (
+            <Pressable
+              key={tile.title}
+              accessibilityRole="button"
+              accessibilityLabel={`${tile.title}: ${tile.sub}`}
+              onPress={() => router.push('/log')}
+              style={[styles.logTile, { backgroundColor: c.surfaceRaised, boxShadow: shadow.card }]}
+            >
+              <Well icon={tile.Icon} tone={tile.tone} />
+              <View style={{ flexShrink: 1 }}>
+                <Text style={t.t1}>{tile.title}</Text>
+                <Text numberOfLines={1} style={t.t2}>{tile.sub}</Text>
+              </View>
+            </Pressable>
+          ))}
+        </View>
       </ScrollView>
     </View>
-  );
-}
-
-function GlassButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
-  const { c } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={3}
-      style={[styles.glass, { backgroundColor: c.glass }]}
-    >
-      {children}
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.s5, paddingTop: 10 },
-  h1: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
-  sub: { fontFamily: fonts.sansBold, fontSize: 12, lineHeight: 16, marginTop: 3 },
   actions: { flexDirection: 'row', gap: space.s2 },
-  glass: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   week: { paddingHorizontal: 18, paddingTop: 12 },
+  pad: { paddingHorizontal: space.s4, paddingTop: space.s5 },
+  welcome: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logs: { flexDirection: 'row', gap: space.s3, paddingHorizontal: space.s4, paddingTop: space.s3 },
+  logTile: { flex: 1, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 11, flexDirection: 'row', alignItems: 'center', gap: 9 },
 });

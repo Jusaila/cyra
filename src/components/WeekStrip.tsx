@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { addDays, daysBetween, dayState, type CycleSettings } from '../lib/cycle';
+import { addDays, daysBetween } from '../lib/cycle';
+import { dayKind, type CycleModel } from '../lib/model';
 import { fonts, useTheme } from '../theme';
 
 const LETTERS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
-export function WeekStrip({ settings, today }: { settings: CycleSettings; today: Date }) {
+export function WeekStrip({ model, today }: { model: CycleModel; today: Date }) {
   const { c } = useTheme();
   const sunday = addDays(today, -today.getDay());
   const days = Array.from({ length: 7 }, (_, i) => addDays(sunday, i));
@@ -12,7 +13,7 @@ export function WeekStrip({ settings, today }: { settings: CycleSettings; today:
   return (
     <View style={styles.row}>
       {days.map((d) => {
-        const state = dayState(settings, d, today);
+        const state = dayKind(model, d, today);
         const isToday = daysBetween(today, d) === 0;
         let bg = c.glassSoft;
         let fg = c.ink;

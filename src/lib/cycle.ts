@@ -47,23 +47,6 @@ export function phaseForDay(s: CycleSettings, day: number): Phase {
   return 'luteal';
 }
 
-export type DayState = 'period' | 'predicted' | 'ovulation' | 'none';
-
-/** How a calendar or week-strip day is drawn. */
-export function dayState(s: CycleSettings, date: Date, today: Date): DayState {
-  const offset = daysBetween(s.lastPeriodStart, date);
-  if (offset < 0) return 'none';
-  const inCycle = (offset % s.cycleLength) + 1;
-  const cycleIndex = Math.floor(offset / s.cycleLength);
-  const isFuture = daysBetween(today, date) > 0;
-  if (inCycle <= s.periodLength) {
-    if (cycleIndex === 0 && !isFuture) return 'period';
-    return 'predicted';
-  }
-  if (inCycle === ovulationDay(s)) return 'ovulation';
-  return 'none';
-}
-
 export function upcomingEvents(s: CycleSettings, today: Date, count = 3): UpcomingEvent[] {
   const events: UpcomingEvent[] = [];
   for (let cycle = 0; cycle < 3; cycle++) {

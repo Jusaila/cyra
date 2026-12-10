@@ -1,6 +1,6 @@
 // Full-colour illustrations from the design system's Illustrations group.
 // They carry their own gradients and do not recolour with the theme.
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 type Props = { size?: number };
 
@@ -71,6 +71,26 @@ export function MoonArt({ size = 52 }: Props) {
       <Path d="M40 8 A22 22 0 1 0 54 44 A18 18 0 1 1 40 8Z" fill="url(#moon)" />
       <Circle cx="50" cy="14" r="2.5" fill="#a978c4" opacity={0.6} />
       <Circle cx="56" cy="24" r="1.6" fill="#a978c4" opacity={0.5} />
+    </Svg>
+  );
+}
+
+export function ShieldArt({ size = 104 }: Props) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 96 96">
+      <Defs>
+        <LinearGradient id="shp" x1="0.2" y1="0" x2="0.8" y2="1">
+          <Stop offset="0" stopColor="#ffb6d0" />
+          <Stop offset="1" stopColor="#b0275a" />
+        </LinearGradient>
+      </Defs>
+      <Circle cx="48" cy="50" r="44" fill="#fff" opacity={0.45} />
+      <Ellipse cx="48" cy="88" rx="22" ry="4" fill="#b0275a" opacity={0.18} />
+      <Path d="M48 10 L76 20 V44 C76 62 64 74 48 82 C32 74 20 62 20 44 V20 Z" fill="url(#shp)" />
+      <Path d="M28 24 L48 17 V40" stroke="#fff" strokeWidth={3} fill="none" opacity={0.45} strokeLinecap="round" strokeLinejoin="round" />
+      <Rect x="37" y="42" width="22" height="18" rx="5" fill="#fff" />
+      <Path d="M41 42 V37 a7 7 0 0 1 14 0 V42" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" />
+      <Circle cx="48" cy="51" r="3" fill="#b0275a" />
     </Svg>
   );
 }
