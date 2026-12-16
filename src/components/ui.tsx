@@ -3,7 +3,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { router } from 'expo-router';
-import { CaretLeft, CaretRight, type IconProps } from 'phosphor-react-native';
+import { CaretLeft, CaretRight, Minus, Plus, type IconProps } from 'phosphor-react-native';
 import { fonts, radius, space, useTheme } from '../theme';
 
 type Icon = ComponentType<IconProps>;
@@ -147,7 +147,58 @@ export function Switch({ value, onChange, label, disabled }: { value: boolean; o
   );
 }
 
-export type WellTone = 'period' | 'luteal' | 'ovulation' | 'follicular';
+/** A − value + control for small whole numbers such as cycle length. */
+export function Stepper({
+  value,
+  onChange,
+  min,
+  max,
+  label,
+  unit = 'days',
+  big,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  min: number;
+  max: number;
+  label: string;
+  unit?: string;
+  big?: boolean;
+}) {
+  const { c } = useTheme();
+  const btn = (dir: -1 | 1) => {
+    const next = value + dir;
+    const off = next < min || next > max;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${dir < 0 ? 'Fewer' : 'More'} ${unit}`}
+        accessibilityState={{ disabled: off }}
+        disabled={off}
+        hitSlop={6}
+        onPress={() => onChange(next)}
+        style={({ pressed }) => [
+          big ? styles.stepBtnBig : styles.stepBtn,
+          { backgroundColor: c.periodSoft, opacity: off ? 0.4 : pressed ? 0.75 : 1 },
+        ]}
+      >
+        {dir < 0 ? <Minus size={big ? 22 : 16} color={c.periodText} weight="bold" /> : <Plus size={big ? 22 : 16} color={c.periodText} weight="bold" />}
+      </Pressable>
+    );
+  };
+  return (
+    <View accessible={false} accessibilityLabel={label} style={[styles.stepper, big && { gap: 22 }]}>
+      {btn(-1)}
+      <View style={{ alignItems: 'center', minWidth: big ? 90 : 52 }}>
+        <Text style={[big ? styles.stepNumBig : styles.stepNum, { color: c.ink }]}>{value}</Text>
+        {big ? <Text style={[styles.t2, { color: c.inkMuted, fontSize: 13 }]}>{unit}</Text> : null}
+      </View>
+      {btn(1)}
+    </View>
+  );
+}
+
+export type WellTone ='period' | 'luteal' | 'ovulation' | 'follicular';
 
 export function Well({ icon: I, tone = 'period' }: { icon: Icon; tone?: WellTone }) {
   const { c } = useTheme();
@@ -285,5 +336,10 @@ const styles = StyleSheet.create({
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   sectionText: { fontFamily: fonts.sansHeavy, fontSize: 16, lineHeight: 22 },
   glass: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stepBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  stepBtnBig: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  stepNum: { fontFamily: fonts.sansHeavy, fontSize: 16, textAlign: 'center' },
+  stepNumBig: { fontFamily: fonts.display, fontSize: 56, lineHeight: 64 },
   backHdr: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space.s5, paddingTop: 10 },
 });

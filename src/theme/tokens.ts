@@ -35,6 +35,9 @@ export type ColorTokens = {
   luteal: string;
   lutealSoft: string;
   lutealText: string;
+  red: string;
+  redSoft: string;
+  redText: string;
   focusRing: string;
 };
 
@@ -71,6 +74,9 @@ export const light: ColorTokens = {
   luteal: '#a978c4',
   lutealSoft: '#efe2f6',
   lutealText: '#6a3f86',
+  red: '#e53935',
+  redSoft: '#fdd5d3',
+  redText: '#9b1c1c',
   focusRing: '#3b1a28',
 };
 
@@ -107,6 +113,9 @@ export const dark: ColorTokens = {
   luteal: '#c39bdc',
   lutealSoft: '#3e2650',
   lutealText: '#dcc3f0',
+  red: '#ef5350',
+  redSoft: '#5a2224',
+  redText: '#ffb3b0',
   focusRing: '#fbe9f0',
 };
 

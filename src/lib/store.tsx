@@ -2,6 +2,8 @@
 // Nothing is sent anywhere.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { addDays, daysBetween } from './cycle';
+import { dateKey, fromKey } from './dates';
 import { buildModel, type CycleModel } from './model';
 
 export type Flow = 'spotting' | 'light' | 'medium' | 'heavy';
@@ -13,12 +15,19 @@ export type DayLog = {
   notes: string;
 };
 
+export type ThemePref = 'system' | 'light' | 'dark';
+
 export type Prefs = {
   faceIdLock: boolean;
   privateNotifications: boolean;
-  perimenopause: boolean;
-  reportMoods: boolean;
-  reportNotes: boolean;
+  /** Set once the welcome questions are answered. */
+  onboarded: boolean;
+  /** What the person told us; used until enough periods are logged to learn their own. */
+  cycleLength: number;
+  periodLength: number;
+  theme: ThemePref;
+  periodReminder: boolean;
+  ovulationReminder: boolean;
 };
 
 export type Data = {
@@ -33,9 +42,12 @@ const KEY = 'cyra:data:v1';
 export const defaultPrefs: Prefs = {
   faceIdLock: false,
   privateNotifications: true,
-  perimenopause: false,
-  reportMoods: true,
-  reportNotes: false,
+  onboarded: false,
+  cycleLength: 28,
+  periodLength: 5,
+  theme: 'system',
+  periodReminder: true,
+  ovulationReminder: false,
 };
 
 const empty: Data = { version: 1, periodDays: [], logs: {}, prefs: defaultPrefs };
@@ -49,6 +61,8 @@ type Store = {
   saveLog: (key: string, log: DayLog) => void;
   togglePeriodDay: (key: string) => void;
   setPrefs: (p: Partial<Prefs>) => void;
+  /** Saves the welcome answers. `lastStart` is a date key, or null if they don't remember. */
+  completeOnboarding: (a: { lastStart: string | null; cycleLength: number; periodLength: number }) => void;
   deleteAll: () => Promise<void>;
 };
 
@@ -63,11 +77,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((raw) => {
         if (!raw) return;
         const saved = JSON.parse(raw) as Partial<Data>;
+        const periodDays = saved.periodDays ?? [];
         setData({
           version: 1,
-          periodDays: saved.periodDays ?? [],
+          periodDays,
           logs: saved.logs ?? {},
-          prefs: { ...defaultPrefs, ...saved.prefs },
+          // People who logged periods before onboarding existed skip it.
+          prefs: { ...defaultPrefs, onboarded: periodDays.length > 0, ...saved.prefs },
         });
       })
       .catch(() => {})
@@ -86,7 +102,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       data,
-      model: buildModel(data.periodDays),
+      model: buildModel(data.periodDays, { cycleLength: data.prefs.cycleLength, periodLength: data.prefs.periodLength }),
       saveLog: (key, log) =>
         update((d) => {
           const logs = { ...d.logs };
@@ -111,6 +127,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return { ...d, logs, periodDays: [...days].sort() };
         }),
       setPrefs: (p) => update((d) => ({ ...d, prefs: { ...d.prefs, ...p } })),
+      completeOnboarding: ({ lastStart, cycleLength, periodLength }) =>
+        update((d) => {
+          const days = new Set(d.periodDays);
+          if (lastStart) {
+            const start = fromKey(lastStart);
+            const today = new Date();
+            for (let i = 0; i < periodLength; i++) {
+              const day = addDays(start, i);
+              if (daysBetween(today, day) > 0) break;
+              days.add(dateKey(day));
+            }
+          }
+          return {
+            ...d,
+            periodDays: [...days].sort(),
+            prefs: { ...d.prefs, onboarded: true, cycleLength, periodLength },
+          };
+        }),
       deleteAll: async () => {
         await AsyncStorage.removeItem(KEY);
         setData(empty);
@@ -128,6 +162,5 @@ export function useStore(): Store {
   return s;
 }
 
-export const SYMPTOMS = ['Cramps', 'Tired', 'Headache', 'Bloating', 'Back pain', 'Acne', 'Tender breasts'];
-export const PERI_SYMPTOMS = ['Hot flashes', 'Night sweats', 'Poor sleep', 'Brain fog'];
+export const SYMPTOMS = ['Cramps', 'Tired', 'Headache', 'Bloating', 'Back pain', 'Acne', 'Tender breasts', 'Poor sleep'];
 export const MOODS = ['Calm', 'Happy', 'Irritable', 'Anxious', 'Low'];

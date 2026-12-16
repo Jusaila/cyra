@@ -12,13 +12,12 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LockGate } from '../components/LockGate';
-import { StoreProvider } from '../lib/store';
-import { useTheme } from '../theme';
+import { StoreProvider, useStore } from '../lib/store';
+import { ThemePrefContext, useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const { c, scheme } = useTheme();
   const [loaded, error] = useFonts({
     Fraunces_600SemiBold,
     NunitoSans_400Regular,
@@ -35,18 +34,36 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <StoreProvider>
-        <LockGate>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface100 } }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="log" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="privacy" />
-            <Stack.Screen name="perimenopause" />
-            <Stack.Screen name="report" />
-          </Stack>
-        </LockGate>
+        <Themed />
       </StoreProvider>
     </SafeAreaProvider>
+  );
+}
+
+/** Applies the saved light/dark/system choice to everything below it. */
+function Themed() {
+  const { data } = useStore();
+  return (
+    <ThemePrefContext.Provider value={data.prefs.theme}>
+      <Shell />
+    </ThemePrefContext.Provider>
+  );
+}
+
+function Shell() {
+  const { c, scheme } = useTheme();
+  return (
+    <>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <LockGate>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.surface100 } }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="log" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="privacy" />
+        </Stack>
+      </LockGate>
+    </>
   );
 }

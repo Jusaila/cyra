@@ -11,7 +11,7 @@ import { HeroBackground } from '../components/HeroBackground';
 import { Button, Chip, GlassButton, Section, Segmented, useText } from '../components/ui';
 import { cycleDay, PHASE_LABEL, phaseForDay } from '../lib/cycle';
 import { dateKey, fromKey, longDate } from '../lib/dates';
-import { emptyLog, MOODS, PERI_SYMPTOMS, SYMPTOMS, useStore, type Flow } from '../lib/store';
+import { emptyLog, MOODS, SYMPTOMS, useStore, type Flow } from '../lib/store';
 import { radius, space, useTheme } from '../theme';
 
 const ICONS: Record<string, ComponentType<IconProps>> = {
@@ -46,7 +46,7 @@ export default function LogSheet() {
   const toggle = (field: 'symptoms' | 'moods', v: string) =>
     setLog((l) => ({ ...l, [field]: l[field].includes(v) ? l[field].filter((x) => x !== v) : [...l[field], v] }));
 
-  const symptoms = data.prefs.perimenopause ? [...SYMPTOMS, ...PERI_SYMPTOMS] : SYMPTOMS;
+  const symptoms = SYMPTOMS;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.surface100 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
