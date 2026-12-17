@@ -1,10 +1,9 @@
 import { createContext, useContext } from 'react';
-import { useColorScheme } from 'react-native';
 import { dark, light, shadows, type ColorTokens } from './tokens';
 
 export * from './tokens';
 
-export type ThemePref = 'system' | 'light' | 'dark';
+export type ThemePref = 'light' | 'dark';
 
 export type Theme = {
   scheme: 'light' | 'dark';
@@ -13,12 +12,12 @@ export type Theme = {
 };
 
 /** The person's choice from Settings. Provided at the root from the saved prefs. */
-export const ThemePrefContext = createContext<ThemePref>('system');
+export const ThemePrefContext = createContext<ThemePref>('light');
 
 export function useTheme(): Theme {
   const pref = useContext(ThemePrefContext);
-  const system = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const scheme = pref === 'system' ? system : pref;
+  // Older saves may still say 'system': anything but dark shows light.
+  const scheme = pref === 'dark' ? 'dark' : 'light';
   return {
     scheme,
     c: scheme === 'dark' ? dark : light,

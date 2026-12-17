@@ -13,7 +13,6 @@ import { useStore, type ThemePref } from '../../lib/store';
 import { fonts, space, useTheme } from '../../theme';
 
 const THEMES: { value: ThemePref; label: string }[] = [
-  { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ];
@@ -96,10 +95,10 @@ export default function Settings() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={t.t1}>Theme</Text>
-                <Text style={t.t2}>System follows your phone's setting</Text>
+                <Text style={t.t2}>Light or dark</Text>
               </View>
             </View>
-            <Segmented label="Theme" options={THEMES} value={p.theme} onChange={(v) => setPrefs({ theme: v })} />
+            <Segmented label="Theme" options={THEMES} value={p.theme === 'dark' ? 'dark' : 'light'} onChange={(v) => setPrefs({ theme: v })} />
           </Card>
         </Group>
 

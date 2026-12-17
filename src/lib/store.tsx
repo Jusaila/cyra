@@ -15,7 +15,7 @@ export type DayLog = {
   notes: string;
 };
 
-export type ThemePref = 'system' | 'light' | 'dark';
+export type ThemePref = 'light' | 'dark';
 
 export type Prefs = {
   faceIdLock: boolean;
@@ -45,7 +45,7 @@ export const defaultPrefs: Prefs = {
   onboarded: false,
   cycleLength: 28,
   periodLength: 5,
-  theme: 'system',
+  theme: 'light',
   periodReminder: true,
   ovulationReminder: false,
 };

@@ -41,7 +41,7 @@ export default function RootLayout() {
   );
 }
 
-/** Applies the saved light/dark/system choice to everything below it. */
+/** Applies the saved light/dark choice to everything below it. */
 function Themed() {
   const { data } = useStore();
   return (
