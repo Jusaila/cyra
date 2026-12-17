@@ -7,8 +7,12 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "app.cyra.tracker"
+      "supportsTablet": false,
+      "bundleIdentifier": "app.cyra.tracker",
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,13 +22,20 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.cyra.tracker"
+      "package": "app.cyra.tracker",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-font",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Cyra uses Face ID to lock your cycle data so only you can open it."
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -40,6 +51,7 @@
       ],
       "expo-router"
     ],
-    "scheme": "cyra"
+    "scheme": "cyra",
+    "description": "A private period tracker. Your data stays on your phone."
   }
 }
