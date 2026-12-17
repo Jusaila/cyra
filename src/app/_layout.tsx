@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BrandSplash } from '../components/BrandSplash';
 import { LockGate } from '../components/LockGate';
 import { StoreProvider, useStore } from '../lib/store';
 import { ThemePrefContext, useTheme } from '../theme';
@@ -64,6 +65,7 @@ function Shell() {
           <Stack.Screen name="privacy" />
         </Stack>
       </LockGate>
+      <BrandSplash />
     </>
   );
 }

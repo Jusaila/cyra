@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.cyra.tracker"
@@ -25,7 +25,19 @@
     },
     "plugins": [
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF4F7",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#2A1220"
+          }
+        }
+      ],
       "expo-router"
     ],
     "scheme": "cyra"
